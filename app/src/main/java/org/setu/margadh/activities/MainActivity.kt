@@ -1,3 +1,6 @@
+//References:
+//- Android Developers, Splash screens: https://developer.android.com/develop/ui/views/launch/splash-screen
+
 package org.setu.margadh.activities
 
 import android.content.Intent
@@ -9,10 +12,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.setu.margadh.R
 import timber.log.Timber
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
