@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Margadh</string>
 
+
     <!-- Main menu -->
     <string name="view_markets">View Markets</string>
     <string name="add_market">Add Market</string>
@@ -10,6 +11,7 @@
     <string name="market_title_format">%1$d: %2$s</string>
     <string name="market_details_format">%1$s | Open: %2$s %3$s</string>
     <string name="market_coordinates_format">Lat: %1$s, Lng: %2$s</string>
+    <string name="toggle_dark_mode">Toggle dark mode</string>
 
     <!-- Delete dialog -->
     <string name="delete_title">Delete market?</string>

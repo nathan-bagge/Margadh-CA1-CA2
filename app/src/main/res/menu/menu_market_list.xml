@@ -8,4 +8,10 @@
         android:title="@string/add_market"
         app:iconTint="?attr/colorOnPrimary"
         app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_night_mode"
+        android:icon="@drawable/ic_dark_mode"
+        android:title="@string/toggle_dark_mode"
+        app:iconTint="?attr/colorOnPrimary"
+        app:showAsAction="ifRoom" />
 </menu>
