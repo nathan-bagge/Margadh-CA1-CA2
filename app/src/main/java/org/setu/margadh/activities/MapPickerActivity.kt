@@ -1,5 +1,7 @@
 //References:
 //- OpenStreetMap, Tile usage policy: https://operations.osmfoundation.org/policies/tiles/
+//- Android Developers, Request location permissions: https://developer.android.com/develop/sensors-and-location/location/permissions
+//- Android Developers, Get the current location (Fused Location Provider): https://developer.android.com/develop/sensors-and-location/location/retrieve-current
 
 package org.setu.margadh.activities
 
@@ -22,6 +24,12 @@ import org.osmdroid.views.overlay.Marker
 import org.setu.margadh.AppData
 import org.setu.margadh.R
 import timber.log.Timber
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 
 class MapPickerActivity : AppCompatActivity() {
 
@@ -29,6 +37,9 @@ class MapPickerActivity : AppCompatActivity() {
     private var selectedPoint: GeoPoint? = null
     private var marker: Marker? = null
     private var markerTitle = ""
+
+    // Combines GPS, Wi-Fi and mobile network into one location
+    private val fusedLocation by lazy { LocationServices.getFusedLocationProviderClient(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,6 +98,29 @@ class MapPickerActivity : AppCompatActivity() {
         // Index 0 puts it at the bottom, so markers get their taps first
         map.overlays.add(0, MapEventsOverlay(receiver))
 
+        val locationPermission =
+            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+                if (results.values.any { it }) {
+                    moveToCurrentLocation()
+                } else {
+                    Toast.makeText(this, R.string.location_permission_denied, Toast.LENGTH_LONG)
+                        .show()
+                }
+            }
+
+        findViewById<Button>(R.id.myLocationButton).setOnClickListener {
+            if (hasLocationPermission()) {
+                moveToCurrentLocation()
+            } else {
+                locationPermission.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                )
+            }
+        }
+
         findViewById<Button>(R.id.confirmLocationButton).setOnClickListener {
             val point = selectedPoint
             if (point == null) {
@@ -115,6 +149,34 @@ class MapPickerActivity : AppCompatActivity() {
         marker?.position = point
         marker?.title = markerTitle
         map.invalidate()
+    }
+
+    // True if the user has granted precise OR approximate Location
+    private fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+
+    // Only called after hasLocationPermission() or a granted request, so the lint warning can be suppressed
+    @SuppressLint("MissingPermission")
+    private fun moveToCurrentLocation() {
+        fusedLocation.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+            .addOnSuccessListener { location ->
+                if (location == null) {
+                    Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_SHORT).show()
+                    return@addOnSuccessListener
+                }
+                val point = GeoPoint(location.latitude, location.longitude)
+                setSelectedPoint(point)
+                map.controller.setZoom(16.0)
+                map.controller.animateTo(point)
+                Timber.i("Current location: ${location.latitude}, ${location.longitude}")
+            }
+            .addOnFailureListener { e ->
+                Timber.w(e, "Could not get current location")
+                Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_SHORT).show()
+            }
     }
 
     // Other saved markets shown as stars. The market being edited is skipped, otherwise its
