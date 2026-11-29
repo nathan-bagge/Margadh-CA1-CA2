@@ -40,6 +40,7 @@ dependencies {
     implementation(libs.timber)
     implementation(libs.gson)
     implementation(libs.osmdroid.android)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
