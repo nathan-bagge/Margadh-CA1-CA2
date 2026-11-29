@@ -23,6 +23,9 @@ import androidx.appcompat.app.AlertDialog
 import timber.log.Timber
 import android.view.Menu
 import android.view.MenuItem
+import android.content.res.Configuration
+import androidx.appcompat.app.AppCompatDelegate
+import org.setu.margadh.NightMode
 
 class MarketListActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
@@ -81,6 +84,15 @@ class MarketListActivity : AppCompatActivity() {
             R.id.item_add -> {
                 Timber.i("Add tapped from toolbar")
                 startActivity(Intent(this, AddEditActivity::class.java))
+                true
+            }
+            R.id.item_night_mode -> {
+                // Check what the screen is showing right now, then switch to the opposite
+                val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                        Configuration.UI_MODE_NIGHT_YES
+                val newMode = if (isNight) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES
+                Timber.i("Night mode toggled, now ${if (isNight) "light" else "dark"}")
+                NightMode.set(this, newMode)
                 true
             }
             else -> super.onOptionsItemSelected(item)

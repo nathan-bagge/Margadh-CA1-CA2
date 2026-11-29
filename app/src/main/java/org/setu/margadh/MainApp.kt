@@ -10,6 +10,7 @@ class MainApp : Application() {
         super.onCreate()
         Timber.plant(Timber.DebugTree())
         AppData.markets = MarketJSONStore(applicationContext)
+        NightMode.apply(this)
         Timber.i("Margadh started")
     }
 }
