@@ -75,4 +75,11 @@ class MarketMemStoreTest {
         assertFalse(store.delete(99L))
         assertEquals(2, store.findAll().size)
     }
+
+    @Test
+    fun deleteAll_removesEveryMarket() {
+        store.deleteAll()
+        assertTrue(store.findAll().isEmpty())
+        assertNull(store.findOne(1L))
+    }
 }
