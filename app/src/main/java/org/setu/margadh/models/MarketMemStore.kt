@@ -35,5 +35,10 @@ class MarketMemStore : MarketStore {
         return removed
     }
 
+    override fun deleteAll() {
+        Timber.d("Store: deleting all ${markets.size} markets")
+        markets.clear()
+    }
+
     override fun findOne(id: Long): MarketModel? = markets.find { it.id == id }
 }

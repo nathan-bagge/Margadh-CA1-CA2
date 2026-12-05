@@ -64,6 +64,12 @@ class MarketJSONStore(context: Context) : MarketStore {
         return removed
     }
 
+    override fun deleteAll() {
+        Timber.d("JSON store: deleting all ${markets.size} markets")
+        markets.clear()
+        serialize()
+    }
+
     private fun serialize() {
         file.writeText(gson.toJson(markets, listType))
         Timber.d("JSON store: saved ${markets.size} markets")

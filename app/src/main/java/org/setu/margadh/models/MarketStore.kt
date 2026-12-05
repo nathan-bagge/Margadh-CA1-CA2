@@ -5,5 +5,6 @@ interface MarketStore {
     fun create(market: MarketModel)
     fun update(market: MarketModel): Boolean
     fun delete(id: Long): Boolean
+    fun deleteAll()
     fun findOne(id: Long): MarketModel?
 }
