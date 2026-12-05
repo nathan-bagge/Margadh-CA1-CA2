@@ -26,6 +26,7 @@ import android.view.MenuItem
 import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
 import org.setu.margadh.NightMode
+import android.widget.Toast
 
 class MarketListActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
@@ -95,6 +96,10 @@ class MarketListActivity : AppCompatActivity() {
                 NightMode.set(this, newMode)
                 true
             }
+            R.id.item_delete_all -> {
+                confirmDeleteAll()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -128,5 +133,30 @@ class MarketListActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    // Ask before wiping everything (same AlertDialog pattern as the single delete)
+    private fun confirmDeleteAll() {
+        val count = AppData.markets.findAll().size
+        if (count == 0) {
+            Toast.makeText(this, R.string.no_markets_to_delete, Toast.LENGTH_SHORT).show()
+            return
+        }
+        Timber.d("Asking to delete all $count markets")
+        AlertDialog.Builder(this)
+            .setTitle(R.string.delete_all_title)
+            .setMessage(getString(R.string.delete_all_message, count))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                deleteAllMarkets()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun deleteAllMarkets() {
+        AppData.markets.deleteAll()
+        Timber.i("Deleted all markets")
+        adapter.updateMarkets(AppData.markets.findAll())
+        Toast.makeText(this, R.string.all_markets_deleted, Toast.LENGTH_SHORT).show()
     }
 }

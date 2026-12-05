@@ -18,6 +18,11 @@
     <string name="delete_message">\"%1$s\" will be permanently removed.</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
+    <string name="delete_all">Delete all markets</string>
+    <string name="delete_all_title">Delete all markets?</string>
+    <string name="delete_all_message">All %1$d markets will be permanently removed.</string>
+    <string name="all_markets_deleted">All markets deleted</string>
+    <string name="no_markets_to_delete">There are no markets to delete</string>
 
     <!-- Add / Edit form -->
     <string name="edit_market">Edit Market</string>
