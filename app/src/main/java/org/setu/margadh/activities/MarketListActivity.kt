@@ -3,6 +3,9 @@
 //- Android Developers, Add menus: https://developer.android.com/develop/ui/views/components/menus
 //- Android Developers, Principles of navigation: https://developer.android.com/guide/navigation/principles
 //- Android Developers, Dialogs: https://developer.android.com/develop/ui/views/components/dialogs
+//- Android Developers, doAfterTextChanged (core-ktx): https://developer.android.com/reference/kotlin/androidx/core/widget/package-summary#doAfterTextChanged
+//- Kotlin docs, Filtering collections: https://kotlinlang.org/docs/collection-filtering.html
+//- Material Components, Text fields (clear_text end icon): https://m3.material.io/components/text-fields/overview
 
 package org.setu.margadh.activities
 
@@ -27,10 +30,14 @@ import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
 import org.setu.margadh.NightMode
 import android.widget.Toast
+import android.widget.EditText
+import androidx.core.widget.doAfterTextChanged
 
 class MarketListActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: MarketAdapter
+    private lateinit var searchText: EditText
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -60,6 +67,10 @@ class MarketListActivity : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
 
+        // Refilter the list every time the search text changes
+        searchText = findViewById(R.id.searchText)
+        searchText.doAfterTextChanged { showMarkets() }
+
         // Use the layout's MaterialToolbar as the app bar "Set up the app bar"
         setSupportActionBar(findViewById(R.id.toolbar))
         supportActionBar?.setTitle(R.string.markets_title)
@@ -69,7 +80,7 @@ class MarketListActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (::adapter.isInitialized) {
-            adapter.updateMarkets(AppData.markets.findAll())
+            showMarkets()
             Timber.d("Showing ${AppData.markets.findAll().size} markets")
         }
     }
@@ -103,10 +114,23 @@ class MarketListActivity : AppCompatActivity() {
             else -> super.onOptionsItemSelected(item)
         }
     }
+
     // Up returns to the existing previous screen, behaving the same as Back to menu "Principles of navigation"
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
+    }
+
+    // Show only markets whose name or county contains the search text.
+    // if the search is left empty everything matches, so the full list shows.
+    private fun showMarkets() {
+        val query = searchText.text.toString().trim()
+        val markets = AppData.markets.findAll().filter {
+            it.name.contains(query, ignoreCase = true) ||
+                    it.county.contains(query, ignoreCase = true)
+        }
+        Timber.d("Search '$query' matched ${markets.size} markets")
+        adapter.updateMarkets(markets)
     }
 
     private fun editMarket(market: MarketModel) {
@@ -119,7 +143,7 @@ class MarketListActivity : AppCompatActivity() {
     private fun deleteMarket(market: MarketModel) {
         AppData.markets.delete(market.id)
         Timber.i("Deleted market id=${market.id}")
-        adapter.updateMarkets(AppData.markets.findAll())
+        showMarkets()
     }
 
     // AlertDialog.Builder pattern from Android Developers, "Dialogs"
@@ -133,6 +157,12 @@ class MarketListActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+    private fun deleteAllMarkets() {
+        AppData.markets.deleteAll()
+        Timber.i("Deleted all markets")
+        showMarkets()
+        Toast.makeText(this, R.string.all_markets_deleted, Toast.LENGTH_SHORT).show()
     }
 
     // Ask before wiping everything (same AlertDialog pattern as the single delete)
@@ -153,10 +183,5 @@ class MarketListActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun deleteAllMarkets() {
-        AppData.markets.deleteAll()
-        Timber.i("Deleted all markets")
-        adapter.updateMarkets(AppData.markets.findAll())
-        Toast.makeText(this, R.string.all_markets_deleted, Toast.LENGTH_SHORT).show()
-    }
+
 }
