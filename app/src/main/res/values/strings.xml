@@ -12,6 +12,7 @@
     <string name="market_details_format">%1$s | Open: %2$s %3$s</string>
     <string name="market_coordinates_format">Lat: %1$s, Lng: %2$s</string>
     <string name="toggle_dark_mode">Toggle dark mode</string>
+    <string name="search_hint">Search by name or county</string>
 
     <!-- Delete dialog -->
     <string name="delete_title">Delete market?</string>
